@@ -296,5 +296,45 @@
 
 })();
 </script>
+
+<!-- COFFEE BUTTON ALERTS -->
+<script>
+(function(){
+
+  var SITE = "The Milkman of St. Gaff's";
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx5Tu-M5rGgihZOmtr1gVAK9DtfaM05xyGAPxHGIacYNjcF9zDNuuQFUvnL5f1DiP3G/exec';
+
+  // Skip bots and my own visits (same ?notrack switch as the visit alerts)
+  if (/bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse/i.test(navigator.userAgent)) return;
+  try { if (localStorage.getItem('csm_notrack') === '1') return; } catch (e) {}
+
+  // Look up the visitor's rough location once, in the background
+  var where = {};
+  fetch('https://ipapi.co/json/')
+    .then(function(r){ return r.json(); })
+    .then(function(d){ where = d || {}; })
+    .catch(function(){});
+
+  // Every Ko-fi link on the page sends an alert when clicked
+  document.querySelectorAll('a[href*="ko-fi.com"]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var params = new URLSearchParams({
+        site: '\u2615 COFFEE BUTTON CLICKED: ' + SITE,
+        event: 'coffee-click',
+        button: a.textContent.trim(),
+        city: where.city || '',
+        region: where.region || '',
+        country: where.country_name || '',
+        org: where.org || '',
+        referrer: document.referrer || '',
+        device: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Phone' : 'Computer or tablet'
+      });
+      fetch(SCRIPT_URL + '?' + params.toString(), { mode: 'no-cors', keepalive: true }).catch(function(){});
+    });
+  });
+
+})();
+</script>
+
 </body>
 </html>
